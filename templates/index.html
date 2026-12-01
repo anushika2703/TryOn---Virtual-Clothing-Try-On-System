@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11120f">
+  <meta name="description" content="ATELIER AI virtual try-on studio powered by MediaPipe Pose and OpenCV.">
+  <title>ATELIER AI — Virtual Try-On Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="#"><span class="brand-mark">A</span><span>ATELIER <i>AI</i></span></a>
+  <nav><a href="#technology">Technology</a><a href="#studio">Studio</a><a class="nav-pill" href="#studio">Try it now <span>↗</span></a></nav>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="kicker"><span class="kicker-line"></span> THE FUTURE OF FITTING</p>
+      <h1>Try your style<br><em>before you buy.</em></h1>
+      <p class="hero-lede">A more thoughtful way to explore your wardrobe. See a garment mapped to your body using real-time pose detection and computer vision.</p>
+      <div class="hero-actions"><a class="button button-dark" href="#studio">Start virtual try-on <span>↗</span></a><a class="text-link" href="#technology">Explore the technology <span>↓</span></a></div>
+      <div class="hero-proof"><div class="proof-avatars"><span>01</span><span>02</span><span>03</span></div><p><strong>Computer vision, made personal.</strong><br>Runs locally on your machine.</p></div>
+    </div>
+    <div class="hero-art" aria-label="Abstract editorial fashion illustration">
+      <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+      <div class="art-label label-top">FIT / FORM / EXPRESSION</div>
+      <div class="fashion-figure"><div class="figure-head"></div><div class="figure-neck"></div><div class="figure-body"></div><div class="figure-arm arm-left"></div><div class="figure-arm arm-right"></div><div class="figure-pants"></div></div>
+      <div class="art-stamp">YOUR<br>STYLE<br><b>STUDY</b></div>
+      <div class="art-caption"><span>ATELIER STUDY Nº 001</span><span>EST. 2026</span></div>
+    </div>
+    <div class="hero-bottom"><span>01 — A NEW WAY TO TRY</span><span>SCROLL TO DISCOVER ↓</span></div>
+  </section>
+
+  <section class="intro-strip" id="technology">
+    <p class="section-eyebrow">THE PROCESS</p><h2>Thoughtful technology.<br><em>Effortless exploration.</em></h2>
+    <div class="process-grid">
+      <article><span class="step">01 / DETECT</span><div class="process-icon">⌁</div><h3>Understand your pose</h3><p>MediaPipe identifies 33 body landmarks, with shoulders and hips guiding the garment placement.</p></article>
+      <article><span class="step">02 / CALIBRATE</span><div class="process-icon">⌖</div><h3>Find the right fit</h3><p>Landmark smoothing and proportional calibration help keep the overlay steady as you move.</p></article>
+      <article><span class="step">03 / TRANSFORM</span><div class="process-icon">◈</div><h3>See it come together</h3><p>OpenCV applies perspective warping and alpha blending to map a garment onto your frame.</p></article>
+    </div>
+  </section>
+
+  <section class="studio-section" id="studio">
+    <div class="studio-heading"><div><p class="section-eyebrow">THE FITTING ROOM</p><h2>Your virtual <em>studio.</em></h2></div><p>Choose a look, step into frame, and explore.</p></div>
+    <div class="studio-shell">
+      <div class="studio-main">
+        <div class="studio-toolbar"><div class="live-label"><span class="live-dot"></span><span id="stageTitle">LIVE FITTING ROOM</span></div><div class="mode-tabs"><button class="mode-tab active" id="cameraModeBtn">Camera</button><button class="mode-tab" id="uploadModeBtn">Upload photo</button></div></div>
+        <div class="stage" id="stage">
+          <video id="webcamVideo" autoplay playsinline muted></video><canvas id="captureCanvas" hidden></canvas>
+          <img id="outputPreview" alt="Processed virtual try-on preview">
+          <div class="stage-empty" id="stagePlaceholder"><div class="camera-symbol">◎</div><h3>Your fitting room awaits.</h3><p id="statusMessage">Enable your camera or upload a full-body photo to begin.</p><button id="enableCameraBtn" class="button button-light">Enable camera <span>↗</span></button><button id="choosePhotoBtn" class="subtle-button">or choose a photo</button></div>
+          <input type="file" id="photoUploadInput" accept="image/jpeg,image/png,image/webp" hidden>
+          <div class="stage-hud"><span id="poseBadge" class="hud-chip"><i></i> POSE: IDLE</span><span id="latencyBadge" class="hud-chip">— MS</span></div>
+          <div class="stage-corner">ATELIER / AI</div>
+        </div>
+        <div class="studio-controls">
+          <label class="check-control"><input type="checkbox" id="showLandmarksToggle" checked><span class="check-box"></span> Show body landmarks</label>
+          <label class="scale-control">GARMENT SCALE <input type="range" id="scaleSlider" min="0.85" max="1.25" step="0.02" value="1"><span id="scaleValue">100%</span></label>
+          <div class="control-actions"><button id="removeGarmentBtn" class="plain-button">Remove garment</button><button id="resetCameraBtn" class="plain-button">↺ Reset</button></div>
+        </div>
+        <p class="privacy-note"><span>♧</span> Your camera frames are processed by the local Flask server and are not saved by this app.</p>
+      </div>
+      <aside class="wardrobe">
+        <div class="wardrobe-head"><div><p class="section-eyebrow">CURATED SELECTION</p><h3>The wardrobe</h3></div><span id="garmentCount">04 PIECES</span></div>
+        <p class="wardrobe-hint">Select a piece to preview it on your frame.</p>
+        <div id="garmentList" class="garment-list"><div class="loading-card">Preparing your wardrobe…</div></div>
+        <div class="fit-tip"><span>✳</span><div><strong>A little fitting-room tip</strong><p>Stand a little back from the camera with your shoulders and waist visible for the best alignment.</p></div></div>
+      </aside>
+    </div>
+    <p class="scope-note"><strong>Prototype note</strong> — This demo uses 2D geometric garment overlays. It demonstrates landmark-based alignment, not 3D cloth physics or photorealistic fabric simulation.</p>
+  </section>
+</main>
+<footer><a class="brand" href="#"><span class="brand-mark">A</span><span>ATELIER <i>AI</i></span></a><span>MADE FOR THE CURIOUS. POWERED BY COMPUTER VISION.</span><span>© 2026 ATELIER AI</span></footer>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body></html>
