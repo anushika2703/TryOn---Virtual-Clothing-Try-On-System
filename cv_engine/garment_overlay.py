@@ -21,7 +21,7 @@ class GarmentOverlayEngine:
         return self.cache[filename]
 
     @staticmethod
-    def destination_quad(landmarks, width_scale=1.48, collar_lift=0.18, hem_drop=0.12):
+    def destination_quad(landmarks, width_scale=1.20, collar_lift=0.08, hem_drop=0.05):
         ls = np.array(landmarks["left_shoulder"][:2], np.float32)
         rs = np.array(landmarks["right_shoulder"][:2], np.float32)
         if rs[0] < ls[0]:
@@ -57,7 +57,12 @@ class GarmentOverlayEngine:
         gh, gw = garment.shape[:2]
         src = np.array([[0,0],[gw-1,0],[gw-1,gh-1],[0,gh-1]], np.float32)
         try:
-            dst = self.destination_quad(landmarks, width_scale=1.48*float(scale_adjust))
+            dst = self.destination_quad(
+                landmarks,
+                width_scale=1.20 * float(scale_adjust),
+                collar_lift=0.08,
+                hem_drop=0.05
+            )
         except (ValueError, KeyError):
             return frame
         warped = ImageProcessor.warp_garment_perspective(garment, src, dst, frame.shape)
