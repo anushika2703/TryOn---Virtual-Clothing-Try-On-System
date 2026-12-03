@@ -5,6 +5,7 @@
   const photoInput = $("photoUploadInput"), list = $("garmentList");
   let stream = null, mode = "camera", selectedGarment = null, uploadedData = null;
   let busy = false, timer = null, lastFrameAt = 0, generation = 0;
+  let pendingImage=null
 
   function setStatus(text) { $("statusMessage").textContent = text; }
   function showOutput(data) {
@@ -82,7 +83,10 @@
     await processImage(canvas.toDataURL("image/jpeg",0.78), false);
   }
   async function processImage(dataUrl, isStatic) {
-    if (busy) return;
+    if (busy){
+      pendingImage= {dataUrl, isStatic};
+      return;
+    } 
     busy = true; const thisGeneration = generation;
     try {
       const res = await fetch("/api/process_frame", {
@@ -104,7 +108,16 @@
       console.error(err);
       if (mode === "upload") showEmpty(err.message);
       else setPose("POSE: RETRYING");
-    } finally { busy = false; }
+    } 
+    finally {
+      busy = false;
+
+      if (pendingImage) {
+        const next = pendingImage;
+        pendingImage = null;
+        processImage(next.dataUrl, next.isStatic);
+      }
+    }
   }
   function choosePhoto() { photoInput.click(); }
   $("enableCameraBtn").addEventListener("click", startCamera);
@@ -113,14 +126,77 @@
   $("uploadModeBtn").addEventListener("click", () => {
     mode = "upload"; stopCamera(); updateTabs(); $("stageTitle").textContent = "PHOTO FITTING ROOM"; choosePhoto();
   });
-  photoInput.addEventListener("change", e => {
-    const file = e.target.files?.[0]; if (!file) return;
-    if (!file.type.startsWith("image/")) { showEmpty("Please select an image file."); return; }
-    if (file.size > 10*1024*1024) { showEmpty("Please choose an image smaller than 10 MB."); return; }
-    const reader = new FileReader();
-    reader.onload = () => { uploadedData = reader.result; processImage(uploadedData,true); };
-    reader.readAsDataURL(file); photoInput.value = "";
-  });
+  
+async function prepareUploadedPhoto(file) {
+    const imageURL = URL.createObjectURL(file);
+
+    try {
+        const img = new Image();
+
+        await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = () => reject(new Error("Unable to read this image."));
+            img.src = imageURL;
+        });
+
+        // Resize large photos before sending them to Flask.
+        const maxDimension = 1280;
+        const ratio = Math.min(
+            1,
+            maxDimension / Math.max(img.width, img.height)
+        );
+
+        const uploadCanvas = document.createElement("canvas");
+        uploadCanvas.width = Math.round(img.width * ratio);
+        uploadCanvas.height = Math.round(img.height * ratio);
+
+        const uploadContext = uploadCanvas.getContext("2d");
+        uploadContext.drawImage(
+            img, 0, 0,
+            uploadCanvas.width,
+            uploadCanvas.height
+        );
+
+        return uploadCanvas.toDataURL("image/jpeg", 0.85);
+
+    } finally {
+        URL.revokeObjectURL(imageURL);
+    }
+}
+
+photoInput.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        showEmpty("Please select a JPG, PNG or WEBP image.");
+        photoInput.value = "";
+        return;
+    }
+
+    if (file.size > 20 * 1024 * 1024) {
+        showEmpty("Please choose an image smaller than 20 MB.");
+        photoInput.value = "";
+        return;
+    }
+
+    mode = "upload";
+    updateTabs();
+    $("stageTitle").textContent = "PHOTO FITTING ROOM";
+    setStatus("Preparing your photo...");
+
+    try {
+        uploadedData = await prepareUploadedPhoto(file);
+        await processImage(uploadedData, true);
+    } catch (error) {
+        console.error("Photo upload error:", error);
+        showEmpty(error.message || "Unable to process this photo.");
+    } finally {
+        photoInput.value = "";
+    }
+});
+
   $("showLandmarksToggle").addEventListener("change", () => {
     if (mode === "upload" && uploadedData) processImage(uploadedData,true);
   });

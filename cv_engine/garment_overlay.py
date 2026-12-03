@@ -1,3 +1,5 @@
+#garnment_overlay.py
+
 import os
 import cv2
 import numpy as np
@@ -56,6 +58,15 @@ class GarmentOverlayEngine:
             return frame
         gh, gw = garment.shape[:2]
         src = np.array([[0,0],[gw-1,0],[gw-1,gh-1],[0,gh-1]], np.float32)
+        dst = self.destination_quad(
+           landmarks,
+           width_scale=1.20 * float(scale_adjust),
+           collar_lift=0.08,
+           hem_drop=0.05
+        )
+        warped = ImageProcessor.warp_garment_perspective(
+            garment, src, dst, frame.shape
+        )
         try:
             dst = self.destination_quad(
                 landmarks,

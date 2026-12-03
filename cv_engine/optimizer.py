@@ -2,7 +2,7 @@ import cv2
 
 class FrameOptimizer:
     """Downscales frames and smooths landmarks with EMA + short dropout grace period."""
-    def __init__(self, max_width=640, smoothing_alpha=0.45, max_missed_frames=8):
+    def __init__(self, max_width=720, smoothing_alpha=0.30, max_missed_frames=5):
         self.max_width = max_width
         self.alpha = smoothing_alpha
         self.max_missed_frames = max_missed_frames

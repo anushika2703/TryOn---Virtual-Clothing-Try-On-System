@@ -8,7 +8,7 @@ from cv_engine.pose_detector import PoseDetector
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = 12 * 1024 * 1024
+app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
 
 garments_dir = os.path.join(BASE_DIR, "static", "garments")
 model_path = os.path.join(BASE_DIR, "models", "pose_landmarker_lite.task")

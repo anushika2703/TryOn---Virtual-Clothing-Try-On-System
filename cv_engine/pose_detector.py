@@ -8,9 +8,17 @@ from mediapipe.tasks.python import vision
 MODEL_URL = ("https://storage.googleapis.com/mediapipe-models/pose_landmarker/"
              "pose_landmarker_lite/float16/latest/pose_landmarker_lite.task")
 LANDMARK_IDS = {
-    "left_shoulder": 11, "right_shoulder": 12,
-    "left_elbow": 13, "right_elbow": 14,
-    "left_hip": 23, "right_hip": 24,
+    "left_shoulder": 11,
+    "right_shoulder": 12,
+
+    "left_elbow": 13,
+    "right_elbow": 14,
+
+    "left_wrist": 15,
+    "right_wrist": 16,
+
+    "left_hip": 23,
+    "right_hip": 24,
 }
 SKELETON_CONNECTIONS = [
     ("left_shoulder", "right_shoulder"), ("left_shoulder", "left_hip"),
@@ -53,8 +61,18 @@ class PoseDetector:
             lm = pose[idx]
             visibility = float(getattr(lm, "visibility", 1.0))
             points[name] = (lm.x * w, lm.y * h, visibility)
-        if min(points["left_shoulder"][2], points["right_shoulder"][2]) < visibility_threshold:
-            return None
+        required_points = [
+           "left_shoulder",
+           "right_shoulder",
+           "left_hip",
+           "right_hip"
+         ]
+
+        if any(
+           points[name][2] < visibility_threshold
+           for name in required_points
+        ):
+         return None
         return points
 
     @staticmethod
